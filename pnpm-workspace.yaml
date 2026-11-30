@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+strictDepBuilds: true
+
+allowBuilds: {}
+
+# Evita instalar versiones recién publicadas
+# durante un periodo iniciar de revisión
+minimumReleaseAge: 1440

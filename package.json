@@ -1,0 +1,25 @@
+{
+	"name": "dharma-market-demo",
+	"version": "1.0.0",
+	"private": true,
+	"packageManager": "pnpm@10.24.0",
+	"engines": {
+		"node": ">=22.13.0"
+	},
+	"scripts": {
+		"dev:web": "pnpm --filter @dharma/web dev",
+		"build:web": "pnpm --filter @dharma/web build",
+		"dev:mobile": "pnpm --filter @dharma/mobile start",
+		"web:preview": "pnpm --filter @dharma/web preview",
+		"test": "pnpm --filter @dharma/core test",
+		"typecheck": "pnpm -r typecheck",
+		"lint": "pnpm -r lint",
+		"audit": "pnpm audit",
+		"audit:prod": "pnpm audit --prod",
+		"clean": "pnpm -r exec rm -rf node_modules dist"
+	},
+	"devDependencies": {
+		"prettier": "3.6.2",
+		"typescript": "5.9.3"
+	}
+}
