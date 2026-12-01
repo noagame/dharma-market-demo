@@ -133,6 +133,7 @@ export type Order = {
   status: OrderStatus;
   paymentMethod: string;
   courier: string;
+  shippingRegionId?: string;
   trackingCode: string;
   createdAt: string;
 };

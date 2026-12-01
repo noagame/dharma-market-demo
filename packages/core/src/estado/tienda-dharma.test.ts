@@ -138,6 +138,18 @@ describe("catálogo e inventario persistidos", () => {
     expect(after.checkout()).toBeNull();
   });
 
+  it("conserva la región de despacho del pedido al rehidratar el store", async () => {
+    const storage = memoryStorage();
+    const store = await readyStore(storage);
+    expect(store.getState().addToCart(firstItem)).toBe(true);
+    const order = store.getState().checkout({ shippingRegionId: "metropolitana" });
+    expect(order?.shippingRegionId).toBe("metropolitana");
+
+    const rehydrated = (await readyStore(storage)).getState();
+    expect(rehydrated.orders[0]).toEqual(order);
+    expect(rehydrated.orders[1]?.shippingRegionId).toBeUndefined();
+  });
+
   it("genera un historial determinístico dentro de los últimos 60 días", () => {
     const today = new Date("2026-12-01T19:30:00Z");
     const history = createDemoHistory(today);

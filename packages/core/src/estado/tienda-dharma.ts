@@ -39,6 +39,7 @@ export type CheckoutOptions = {
   shipping?: number;
   paymentMethod?: string;
   courier?: string;
+  shippingRegionId?: string;
   source?: AnalyticsEvent["source"];
 };
 
@@ -272,6 +273,7 @@ export function createDharmaStore(storage: AdaptadorAlmacenamiento) {
             status: "pendiente",
             paymentMethod: options.paymentMethod ?? "Simulado",
             courier: options.courier ?? "",
+            ...(options.shippingRegionId ? { shippingRegionId: options.shippingRegionId } : {}),
             trackingCode: "",
             createdAt: new Date().toISOString()
           };
