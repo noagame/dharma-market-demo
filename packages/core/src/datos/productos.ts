@@ -1,5 +1,6 @@
 
-import type { Product } from "../tipos";
+import type { Product, Size } from "../tipos";
+import { getVariantId } from "../servicios/variantes";
 
 const technicalImage =
   "https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=1000&q=85";
@@ -29,20 +30,19 @@ const sizes = ["S", "M", "L", "XL"] as const;
 
 function variants(
   colors: string[],
-  availableSizes: readonly string[] = sizes,
+  availableSizes: readonly Size[] = sizes,
   stock = 8
 ) {
   return colors.flatMap((colorId) =>
     availableSizes.map((size) => ({
-      id: `${colorId}-${size.toLowerCase()}`,
       colorId,
-      size: size as "S" | "M" | "L" | "XL",
+      size,
       stock
     }))
   );
 }
 
-export const products: Product[] = [
+const seedProducts: (Omit<Product, "active" | "variants"> & { variants: Omit<Product["variants"][number], "id">[] })[] = [
   {
     id: "DH001",
     slug: "polera-technical-move",
@@ -549,3 +549,13 @@ export const products: Product[] = [
     featured: false
   }
 ];
+
+export const products: Product[] = seedProducts.map((product) => ({
+  ...product,
+  active: true,
+  variants: product.variants.map((variant, index) => ({
+    ...variant,
+    id: getVariantId(product.id, variant.colorId, variant.size),
+    stock: index === 1 && ["DH003", "DH011", "DH019"].includes(product.id) ? 2 : variant.stock
+  }))
+}));
