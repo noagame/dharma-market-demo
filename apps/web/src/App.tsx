@@ -1,53 +1,43 @@
-import { products } from "@dharma/core";
+import { lazy, Suspense } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+import MarketplacePage from "./marketplace/MarketplacePage";
+import ProductPage from "./marketplace/ProductPage";
 import { useDharmaStore } from "./tienda";
 
-export default function App() {
-  const carrito = useDharmaStore((s) => s.cart);
-  const agregar = useDharmaStore((s) => s.addToCart);
-  const reiniciar = useDharmaStore((s) => s.resetDemo);
+const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 
-  const totalItems = carrito.reduce((suma, item) => suma + item.quantity, 0);
+export default function App() {
+  const totalItems = useDharmaStore((s) => s.cart.reduce((sum, item) => sum + item.quantity, 0));
+  const resetDemo = useDharmaStore((s) => s.resetDemo);
 
   return (
     <div className="min-h-screen bg-washi text-sumi">
-      <header className="flex items-center justify-between border-b border-border px-8 py-6">
-        <h1 className="font-display text-3xl">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-6 sm:px-8">
+        <Link className="font-display text-3xl" to="/">
           Dharma <span className="text-shu">動</span>
-        </h1>
-        <div className="flex items-center gap-4">
+        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link className="underline" to="/admin">Admin</Link>
           <span>Carrito: {totalItems}</span>
-          <button className="border border-sumi px-4 py-2" onClick={reiniciar}>
+          <button type="button" className="border border-sumi px-4 py-2" onClick={resetDemo}>
             Reiniciar demo
           </button>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl grid-cols-2 gap-6 p-8 md:grid-cols-4">
-        {products.map((producto) => {
-          const variante = producto.variants[0];
-          return (
-            <article key={producto.id} className="border border-border p-4">
-              <img
-                src={producto.images[0]}
-                alt={producto.name}
-                className="aspect-square w-full object-cover"
-              />
-              <h2 className="mt-3 font-display text-lg">{producto.name}</h2>
-              <p className="text-muted">${producto.price.toLocaleString("es-CL")}</p>
-              <button
-                disabled={!variante}
-                className="mt-3 w-full bg-sumi py-2 text-washi"
-                onClick={() =>
-                  variante &&
-                  agregar({ productId: producto.id, variantId: variante.id, quantity: 1 } as never)
-                }
-              >
-                Agregar
-              </button>
-            </article>
-          );
-        })}
-      </main>
+      <Routes>
+        <Route path="/" element={<MarketplacePage />} />
+        <Route path="/producto/:slug" element={<ProductPage />} />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={<p role="status" className="p-8">Cargando administración…</p>}>
+              <AdminLayout />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
   );
 }
