@@ -36,6 +36,14 @@ export type Variant = {
   stock: number;
 };
 
+export type ProductMeasurement = {
+  size: Size;
+  chest?: number;
+  waist?: number;
+  hip?: number;
+  length?: number;
+};
+
 export type ProductLabel =
   | "nuevo"
   | "edicion-limitada"
@@ -52,7 +60,7 @@ export type Product = {
   material: string;
   care: string[];
   price: number;
-  previousPrice?: number;
+  previousPrice?: number | undefined;
   colors: ProductColor[];
   sizes: Size[];
   variants: Variant[];
@@ -63,6 +71,20 @@ export type Product = {
   rating: number;
   reviewCount: number;
   featured: boolean;
+  active: boolean;
+  createdAt?: string;
+  measurements?: ProductMeasurement[];
+};
+
+export type Purchase = {
+  id: string;
+  productId: string;
+  variantId: string;
+  quantity: number;
+  unitCost: number | null;
+  supplier: string | null;
+  createdAt: string;
+  note?: string;
 };
 
 export type CartItem = {
@@ -111,6 +133,7 @@ export type Order = {
   status: OrderStatus;
   paymentMethod: string;
   courier: string;
+  shippingRegionId?: string;
   trackingCode: string;
   createdAt: string;
 };

@@ -15,6 +15,11 @@ export function formatRut(rut: string): string {
   const body = clean.slice(0, -1);
   const verifier = clean.slice(-1);
 
+  // Evita convertir entradas malformadas con Number() para no devolver "NaN-K".
+  if (!/^\d+$/.test(body) || !/^[0-9K]$/.test(verifier) || !Number.isSafeInteger(Number(body))) {
+    return clean;
+  }
+
   return `${Number(body).toLocaleString("es-CL")}-${verifier}`;
 }
 
